@@ -5,7 +5,7 @@ import { DialogComponent } from '@/@noctua.core/components/dialog/dialogSlice'
 import { renderWithProviders } from '@tests/test-utils'
 import { buildCamRow } from '@tests/fixtures/models'
 
-const openMenu = async (saeTag?: boolean) => {
+const openMenu = async (saeTag = false) => {
   const rendered = renderWithProviders(
     <ModelActionsMenu model={buildCamRow({ id: 'gomodel:abc', saeTag })} />
   )
@@ -24,43 +24,7 @@ const menuItems = () => screen.getAllByRole('menuitem', { hidden: true })
 const itemLabels = () => menuItems().map(item => item.textContent?.trim())
 
 describe('ModelActionsMenu', () => {
-  it('offers every action the Angular menu had', async () => {
-    await openMenu()
-
-    expect(itemLabels()).toEqual(
-      expect.arrayContaining([
-        'Standard Annotations Editor',
-        'Visual Pathway Editor',
-        'Graph Editor',
-        'Pathway Viewer',
-        'Copy Model',
-        'Annotation Preview',
-      ])
-    )
-  })
-
-  it('leads with the Visual Pathway Editor for an untagged model, still offering SAE', async () => {
-    await openMenu()
-
-    const labels = itemLabels()
-    expect(labels[0]).toBe('Visual Pathway Editor')
-    expect(labels).toContain('Standard Annotations Editor')
-  })
-
-  it('gives an untagged model both editors, VPE first, plus every other action', async () => {
-    await openMenu()
-
-    expect(itemLabels()).toEqual([
-      'Visual Pathway Editor',
-      'Standard Annotations Editor',
-      'Graph Editor',
-      'Pathway Viewer',
-      'Copy Model',
-      'Annotation Preview',
-    ])
-  })
-
-  describe('a model tagged not-SAE (created in VPE)', () => {
+  describe('a model not tagged SAE (tagged false, or untagged)', () => {
     it('offers the Visual Pathway Editor but not SAE', async () => {
       await openMenu(false)
 
@@ -182,7 +146,7 @@ describe('ModelActionsMenu', () => {
     })
 
     it('keeps the Playwright hook the Angular template carried', async () => {
-      await openMenu()
+      await openMenu(true)
 
       const link = screen.getByText('Standard Annotations Editor').closest('a') as HTMLAnchorElement
       expect(link).toHaveAttribute('data-pw', 'open-standard-annotation-button')

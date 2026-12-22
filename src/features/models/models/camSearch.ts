@@ -9,7 +9,7 @@ export interface CamSearchResponseItem {
   state: string
   contributors: string[]
   groups: string[]
-  /** The SAE tag (minerva#612): `true` when tagged, omitted for untagged models. */
+  /** The SAE tag (minerva#612): `true` on a Standard Annotations model; `false` or omitted otherwise. */
   [AnnotationKey.ANNOTATION_EDITOR_SAE]?: boolean | string
   'modified-p'?: boolean
 }
@@ -20,11 +20,8 @@ export interface CamSearchResult {
   title: string
   date: string
   state: string
-  /**
-   * The SAE tag: `true` for a Standard Annotations model, `false` for an explicit non-SAE (VPE)
-   * model, `undefined` when the model carries no tag at all.
-   */
-  saeTag?: boolean
+  /** Whether the model is tagged as a Standard Annotations model; `false` or no tag is a GO-CAM model. */
+  saeTag: boolean
   modified: boolean
   contributorUris: string[]
   groupIds: string[]
@@ -44,12 +41,10 @@ export interface CamPage {
 export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
 export const DEFAULT_PAGE_SIZE = 50
 
-/** Reads the tag as true / false / absent; anything unrecognised counts as absent. */
-const readSaeTag = (item: CamSearchResponseItem): boolean | undefined => {
+/** True only for a model tagged `true`; `false`, no tag and anything unrecognised are not SAE. */
+const readSaeTag = (item: CamSearchResponseItem): boolean => {
   const value = item[AnnotationKey.ANNOTATION_EDITOR_SAE]
-  if (value === true || value === 'true') return true
-  if (value === false || value === 'false') return false
-  return undefined
+  return value === true || value === 'true'
 }
 
 export const mapCamSearchResponse = (items: CamSearchResponseItem[] = []): CamSearchResult[] =>

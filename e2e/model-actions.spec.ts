@@ -76,6 +76,15 @@ test('a model tagged not-SAE is not offered the Standard Annotations Editor', as
   await expect(page.getByRole('menuitem', { name: 'Copy Model' })).toBeVisible()
 })
 
+test('an untagged model is not offered the Standard Annotations Editor', async ({ page }) => {
+  await mockBackend(page, { models: [model(7)] })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Actions' }).click()
+
+  await expect(page.getByRole('menuitem', { name: 'Visual Pathway Editor' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Standard Annotations Editor' })).toHaveCount(0)
+})
+
 test.describe('creating and copying (signed in)', () => {
   test('Create asks Minerva for a new model and opens it', async ({ page, context }) => {
     const { calls } = await mockBackend(page, { newModelId: 'gomodel:fresh' })

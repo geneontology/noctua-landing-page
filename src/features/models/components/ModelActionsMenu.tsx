@@ -20,7 +20,7 @@ const ModelActionsMenu: React.FC<ModelActionsMenuProps> = ({ model }) => {
   const baristaToken = useAppSelector(selectBaristaToken)
 
   const urls = buildModelUrls(model.id, baristaToken)
-  const isSae = model.saeTag === true
+  const isSae = model.saeTag
 
   const vpeLink: { label: string; href: string; pw?: string } = {
     label: 'Visual Pathway Editor',
@@ -32,10 +32,8 @@ const ModelActionsMenu: React.FC<ModelActionsMenuProps> = ({ model }) => {
     pw: 'open-standard-annotation-button',
   }
 
-  // #140, from the SAE tag: true → SAE only, false (a VPE model) → VPE only. An untagged model
-  // leads with VPE but still offers SAE — not every model holding standard annotations is tagged.
-  const editorLinks =
-    model.saeTag === true ? [saeLink] : model.saeTag === false ? [vpeLink] : [vpeLink, saeLink]
+  // #140: a model tagged SAE gets SAE only; any other model, tagged false or not at all, VPE only.
+  const editorLinks = isSae ? [saeLink] : [vpeLink]
   const links = [
     ...editorLinks,
     { label: 'Graph Editor', href: urls.graphEditorUrl },
