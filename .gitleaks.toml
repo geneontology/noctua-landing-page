@@ -1,0 +1,6 @@
+# gitleaks reads this from the repository root, in CI's secret scan (.github/workflows/ci.yml).
+# It keeps every default rule. Add an allowlist only for a confirmed false positive, scoped to
+# its rule and path.
+
+[extend]
+useDefault = true

@@ -28,7 +28,9 @@ Toolkit, and Mantine v9.
   `react-app` preset). `eslint-plugin-react` / `eslint-plugin-jsx-a11y` do not support ESLint 10, so
   React and a11y rules come from `@eslint-react/eslint-plugin` and `eslint-plugin-jsx-a11y-x`.
 - `npm run format` — Prettier
-- `npm run type-check` — `tsc -p tsconfig.app.json --noEmit`
+- `npm run type-check` — `tsc -p tsconfig.app.json --noEmit`, then the same for `tsconfig.node.json`
+- `npm run knip` — Knip: unused files, exports and dependencies (config in `knip.jsonc`)
+- `npm run openspec -- validate --all --no-interactive` — validate the OpenSpec changes and specs
 
 **Note:** bare `tsc` is a no-op here — `tsconfig.json` is a solution file (`"files": []` + project
 references), so type-checking must go through `tsconfig.app.json`. `type-check` and `build` do this.
@@ -151,6 +153,20 @@ Non-trivial work is tracked with [OpenSpec](openspec/) (`spec-driven` schema; pr
 - Workflow: `/opsx:explore` (think) → `/opsx:propose` (create change) → `/opsx:apply` (implement, ticking `tasks.md`) → `/opsx:archive` (merge deltas into `specs/`).
 - Resuming after context loss: read the open change's `tasks.md`; unchecked boxes are the checkpoint.
 - `docs/plans-archive/` holds the pre-OpenSpec task plans. Read-only history: don't edit, add to, or track work there.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests into, and pushes to, `main` and `dev`:
+
+- `checks`: OpenSpec validate, type-check, lint, Knip, unit tests, then `vite build` into `dist/`.
+  The committed `workbenches/` output is still built and committed by hand.
+- `secret-scan` (gitleaks, `.gitleaks.toml`) and `dependency-review` (PRs only).
+- `openspec-change` (PRs only): a PR that changes `src/` must also touch `openspec/changes/`,
+  unless it has the `no-spec` label.
+- `ci-passed` sums up the jobs; it's the one to require in branch protection.
+
+Knip doesn't report unused exports in the shared VPE copies (see below), only unused files there.
+Fix a Knip false positive in `knip.jsonc`, with a comment, not with inline tags.
 
 ## Git Commits
 

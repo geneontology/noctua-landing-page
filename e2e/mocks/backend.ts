@@ -21,7 +21,7 @@ export interface SearchModel {
   'modified-p'?: boolean
 }
 
-export interface BaristaUser {
+interface BaristaUser {
   nickname: string
   uri: string
   group?: string
@@ -55,7 +55,7 @@ export const model = (n: number, overrides: Partial<SearchModel> = {}): SearchMo
 })
 
 export const KINASE: GolrTerm = { id: 'GO:0016301', label: 'kinase activity' }
-export const BINDING: GolrTerm = { id: 'GO:0005488', label: 'binding' }
+const BINDING: GolrTerm = { id: 'GO:0005488', label: 'binding' }
 
 /**
  * What the mocked services answer. Mutable: a test can change it mid-flight
