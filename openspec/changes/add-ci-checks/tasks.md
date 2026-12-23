@@ -27,7 +27,7 @@
 
 - [x] 5.1 Add the `changes` and `openspec-change` jobs (design decision 8). Verify that the YAML parses.
 - [x] 5.2 Add the `ci-passed` job (design decision 1), needing every other job. Verify that the YAML parses.
-- [ ] 5.3 After the user OKs it, create the `no-spec` label in the repo. Verify with `gh label list`.
+- [x] 5.3 After the user OKs it, create the `no-spec` label in the repo. Verify with `gh label list`.
 
 ## 6. Docs
 
@@ -35,7 +35,7 @@
 
 ## 7. Verification
 
-- [ ] 7.1 After the user approves the PR text, push the branch and open the PR into `main`. Verify that every job passes and `ci-passed` is green. If the build fails on missing `VITE_*` values, add placeholders in that step's `env` and re-run.
+- [x] 7.1 After the user approves the PR text, push the branch and open the PR into `main`. Verify that every job passes and `ci-passed` is green. If the build fails on missing `VITE_*` values, add placeholders in that step's `env` and re-run.
 
 ## Workflow follow-up
 
