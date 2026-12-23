@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Built bundles, committed by hand.
+  "ignore": ["workbenches/**"],
+  // Copies of Visual Pathway Editor files (CLAUDE.md, "Shared Code with VPE"). Trimming their
+  // unused exports would make them drift from VPE, so only those are exempt; unused files there
+  // are still reported.
+  "ignoreIssues": {
+    "src/@noctua.core/**": ["exports", "types"],
+    "src/features/auth/**": ["exports", "types"],
+    "src/features/users/**": ["exports", "types"],
+    "src/features/search/**": ["exports", "types"]
+  }
+}

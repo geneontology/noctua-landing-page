@@ -3,7 +3,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Autocomplete } from '@mantine/core'
 import ChipInputField from './ChipInputField'
 
-export interface SelectOption {
+interface SelectOption {
   /** Unique key; also the string the user matches against. */
   value: string
   label: string

@@ -47,7 +47,7 @@ const EDITOR_MARKS = {
 }
 
 /** Which editor a model belongs to, from its SAE tag: true → SAE, false → VPE, absent → untagged. */
-export const EditorMark: React.FC<{ saeTag?: boolean }> = ({ saeTag }) => {
+const EditorMark: React.FC<{ saeTag?: boolean }> = ({ saeTag }) => {
   const { Icon, label, color } =
     EDITOR_MARKS[saeTag === true ? 'sae' : saeTag === false ? 'vpe' : 'untagged']
   return (

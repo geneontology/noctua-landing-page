@@ -5,7 +5,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
  * from `ENVIRONMENT`, so there is no single base URL to configure. No custom
  * request headers either — they would turn simple GETs into CORS preflights.
  */
-export const apiService = createApi({
+const apiService = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: '' }),
   endpoints: () => ({}),
   reducerPath: 'apiService',
