@@ -11,11 +11,13 @@ import { loadingOverlayMiddleware } from '@/@noctua.core/components/loading-over
 import { authSlice } from '@/features/auth/slices/authSlice'
 import { metadataSlice } from '@/features/users/slices/metadataSlice'
 import { modelSearchSlice } from '@/features/models/slices/modelSearchSlice'
+import { modelSelectionSlice } from '@/features/models/slices/modelSelectionSlice'
 
 const rootReducer = combineSlices({
   auth: authSlice.reducer,
   metadata: metadataSlice.reducer,
   modelSearch: modelSearchSlice.reducer,
+  modelSelection: modelSelectionSlice.reducer,
   drawer: drawerSlice.reducer,
   preferences: preferencesSlice.reducer,
   dialog: dialogSlice.reducer,

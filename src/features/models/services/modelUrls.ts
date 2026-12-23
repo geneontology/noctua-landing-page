@@ -40,6 +40,14 @@ export const buildModelUrls = (modelId: string, baristaToken?: string | null): M
   }
 }
 
+/** Link to the workbench that shows several models as one graph. */
+export const buildOpenTogetherUrl = (modelIds: string[], baristaToken?: string | null): string => {
+  const params = new URLSearchParams()
+  if (baristaToken) params.append('barista_token', baristaToken)
+  params.append('ids', modelIds.map(id => id.replace('gomodel:', '')).join())
+  return `${ENVIRONMENT.workbenchUrl}noctua-multi-gocam-editor?${params.toString()}`
+}
+
 /** Link to a workbench for a model that was just created (no `model_id` yet in the URL). */
 export const buildCreateTargetUrl = (
   workbenchId: WorkbenchId,
