@@ -26,17 +26,12 @@ export interface ModelAnnotation {
   'value-type'?: string
 }
 
-const saeTag = (value: boolean): ModelAnnotation => ({
+/** The tag on a model the landing page creates for SAE. Other creates carry no tag. */
+export const SAE_TAG_ANNOTATION: ModelAnnotation = {
   key: AnnotationKey.ANNOTATION_EDITOR_SAE,
-  value: String(value),
+  value: 'true',
   'value-type': 'xsd:boolean',
-})
-
-/** The tag on a model the landing page creates for SAE. */
-export const SAE_TAG_ANNOTATION = saeTag(true)
-
-/** The tag on a model the landing page creates for VPE: explicitly not an SAE model. */
-export const NOT_SAE_TAG_ANNOTATION = saeTag(false)
+}
 
 /**
  * Whether a model's annotations carry the SAE tag. Minerva returns the shorthand key; the full

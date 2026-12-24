@@ -7,6 +7,7 @@ export const buildCamRow = (overrides: Partial<CamRow> = {}): CamRow => ({
   title: 'enabled by MSH2 Hsap',
   date: '2026-07-23',
   state: 'development',
+  saeTag: false,
   modified: false,
   contributorUris: ['http://orcid.org/0000-0002-2874-6934'],
   groupIds: [],

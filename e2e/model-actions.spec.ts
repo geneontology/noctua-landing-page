@@ -76,6 +76,15 @@ test('a model tagged not-SAE is not offered the Standard Annotations Editor', as
   await expect(page.getByRole('menuitem', { name: 'Copy Model' })).toBeVisible()
 })
 
+test('an untagged model is not offered the Standard Annotations Editor', async ({ page }) => {
+  await mockBackend(page, { models: [model(7)] })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Actions' }).click()
+
+  await expect(page.getByRole('menuitem', { name: 'Visual Pathway Editor' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Standard Annotations Editor' })).toHaveCount(0)
+})
+
 test.describe('creating and copying (signed in)', () => {
   test('Create asks Minerva for a new model and opens it', async ({ page, context }) => {
     const { calls } = await mockBackend(page, { newModelId: 'gomodel:fresh' })
@@ -90,13 +99,7 @@ test.describe('creating and copying (signed in)', () => {
     expect(calls.m3Batch).toHaveLength(1)
     expect(calls.m3Batch[0].get('token')).toBe(CURATOR_TOKEN)
     expect(operations(calls.m3Batch[0])).toEqual([
-      {
-        entity: 'model',
-        operation: 'add',
-        arguments: {
-          values: [{ key: 'annotation-editor-sae', value: 'false', 'value-type': 'xsd:boolean' }],
-        },
-      },
+      { entity: 'model', operation: 'add', arguments: {} },
     ])
   })
 

@@ -36,8 +36,8 @@ describe('mapCamSearchResponse', () => {
     ['true', true],
     [false, false],
     ['false', false],
-    [undefined, undefined],
-    ['yes', undefined],
+    [undefined, false],
+    ['yes', false],
   ])('reads annotation-editor-sae %s as saeTag %s', (value, expected) => {
     const [row] = mapCamSearchResponse([
       buildCamSearchResponseItem({ 'annotation-editor-sae': value }),

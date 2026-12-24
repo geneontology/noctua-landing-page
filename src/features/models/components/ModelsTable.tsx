@@ -1,6 +1,6 @@
 import type React from 'react'
 import { FaCalendarDay, FaRegCheckCircle, FaRegTimesCircle, FaTasks } from 'react-icons/fa'
-import { TbCircleDashed, TbHierarchy2, TbListDetails } from 'react-icons/tb'
+import { TbHierarchy2, TbListDetails } from 'react-icons/tb'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import Chip from '@/@noctua.core/components/chip/Chip'
 import { useIsAtLeast } from '@/@noctua.core/hooks/useBreakpoint'
@@ -39,17 +39,11 @@ const SavedMark: React.FC<{ modified: boolean }> = ({ modified }) =>
 const EDITOR_MARKS = {
   sae: { Icon: TbListDetails, label: 'Standard Annotations model', color: 'text-violet-600' },
   vpe: { Icon: TbHierarchy2, label: 'GO-CAM (Visual Pathway) model', color: 'text-blue-600' },
-  untagged: {
-    Icon: TbCircleDashed,
-    label: 'Not yet tagged as SAE or GO-CAM',
-    color: 'text-gray-400',
-  },
 }
 
-/** Which editor a model belongs to, from its SAE tag: true → SAE, false → VPE, absent → untagged. */
-const EditorMark: React.FC<{ saeTag?: boolean }> = ({ saeTag }) => {
-  const { Icon, label, color } =
-    EDITOR_MARKS[saeTag === true ? 'sae' : saeTag === false ? 'vpe' : 'untagged']
+/** Which editor a model belongs to: tagged SAE → SAE, anything else → VPE. */
+const EditorMark: React.FC<{ saeTag: boolean }> = ({ saeTag }) => {
+  const { Icon, label, color } = EDITOR_MARKS[saeTag ? 'sae' : 'vpe']
   return (
     <span role="img" aria-label={label} title={label} className={`inline-flex shrink-0 ${color}`}>
       <Icon size={18} aria-hidden="true" />

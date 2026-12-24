@@ -6,7 +6,6 @@ import {
   AnnotationKey,
   OperationEntity,
   OperationType,
-  NOT_SAE_TAG_ANNOTATION,
   SAE_TAG_ANNOTATION,
 } from '../models/operations'
 import { WorkbenchId } from '../models/workbenchId'
@@ -47,18 +46,13 @@ const modelApi = apiService.enhanceEndpoints({ addTagTypes }).injectEndpoints({
   endpoints: builder => ({
     /**
      * Create an empty model for the given editor. Angular did this through the bbop manager's
-     * `add_model()`. Each create carries exactly one SAE tag: `true` for SAE, `false` for VPE.
-     * Any other workbench leaves the model untagged.
+     * `add_model()`. A model created for SAE is tagged `annotation-editor-sae` `true`; any other
+     * create carries no tag, which reads as a GO-CAM model.
      */
     createModel: builder.mutation<{ modelId: string } | null, WorkbenchId>({
       async queryFn(workbenchId, queryApi, _extraOptions, baseQuery) {
-        const tag =
-          workbenchId === WorkbenchId.STANDARD_ANNOTATIONS
-            ? SAE_TAG_ANNOTATION
-            : workbenchId === WorkbenchId.VISUAL_PATHWAY_EDITOR
-              ? NOT_SAE_TAG_ANNOTATION
-              : null
-        const args = tag ? { values: [tag] } : {}
+        const args =
+          workbenchId === WorkbenchId.STANDARD_ANNOTATIONS ? { values: [SAE_TAG_ANNOTATION] } : {}
         const result = await baseQuery(
           batchRequest(
             [{ entity: OperationEntity.MODEL, operation: OperationType.ADD, arguments: args }],
