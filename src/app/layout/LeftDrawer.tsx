@@ -9,7 +9,7 @@ import {
   setLeftDrawerOpen,
 } from '@/@noctua.core/components/drawer/drawerSlice'
 
-export const LEFT_DRAWER_WIDTH = 340
+const LEFT_DRAWER_WIDTH = 340
 
 /**
  * The search filter panel.

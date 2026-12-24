@@ -106,11 +106,6 @@ export const modelSearchSlice = createSlice({
       state.page.pageNumber = 0
     },
 
-    setCriteria: (state, action: PayloadAction<SearchCriteria>) => {
-      state.criteria = action.payload
-      state.page.pageNumber = 0
-    },
-
     /** Patch labels onto id-only filters hydrated from URL parameters. */
     hydrateTermLabel: (
       state,
@@ -203,7 +198,6 @@ export const {
   clearFilterType,
   clearAll,
   setExpand,
-  setCriteria,
   hydrateTermLabel,
   hydrateEntityLabel,
   setPage,

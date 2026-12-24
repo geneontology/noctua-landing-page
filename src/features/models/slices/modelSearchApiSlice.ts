@@ -22,7 +22,7 @@ const keyByRequest =
 const searchQuery = ({ criteria, page }: SearchArgs) =>
   serializeSearchQuery(buildSearchQuery(criteria, page))
 
-export const modelSearchApi = apiService
+const modelSearchApi = apiService
   .enhanceEndpoints({ addTagTypes })
   .injectEndpoints({
     endpoints: builder => ({

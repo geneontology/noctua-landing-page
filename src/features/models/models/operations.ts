@@ -18,7 +18,7 @@ export enum AnnotationKey {
 }
 
 /** The property the `annotation-editor-sae` shorthand expands to. */
-export const ANNOTATION_EDITOR_SAE_IRI = 'http://geneontology.org/lego/annotation-editor-sae'
+const ANNOTATION_EDITOR_SAE_IRI = 'http://geneontology.org/lego/annotation-editor-sae'
 
 export interface ModelAnnotation {
   key: string

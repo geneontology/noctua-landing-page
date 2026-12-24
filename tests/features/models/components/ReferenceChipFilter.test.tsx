@@ -214,7 +214,8 @@ describe('ReferenceChipFilter', () => {
       expect(
         await within(dialog).findByText('Article B', {}, { timeout: 3000 })
       ).toBeInTheDocument()
-    })
+      // Two typed PMIDs plus up to three 3s waits: about 3s alone, over the 5s default in a full run.
+    }, 15_000)
 
     it('hands focus back to the [+] button when it closes', async () => {
       const { user } = renderFilter()

@@ -1,0 +1,7 @@
+# Keeps the commit SHAs that pin GitHub Actions current. npm packages are left out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

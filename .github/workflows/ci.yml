@@ -1,0 +1,154 @@
+# CI for pull requests into, and pushes to, main and dev.
+#
+# Branch protection, if added, only needs to require `ci-passed`: it sums up the other jobs.
+# The built workbenches/ output is still built and committed by hand; CI only checks the build.
+#
+# Actions are pinned to commit SHAs; Dependabot keeps them current.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+    # labeled/unlabeled re-run CI when the `no-spec` label is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      openspec-change: ${{ steps.filter.outputs.openspec-change }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'src/**'
+            openspec-change:
+              - 'openspec/changes/**'
+
+  # A pull request that changes app code must also touch an OpenSpec change, unless it has
+  # the `no-spec` label (typos, small fixes).
+  openspec-change:
+    name: openspec-change
+    needs: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request has an OpenSpec change or the no-spec label
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          SPEC: ${{ needs.changes.outputs.openspec-change }}
+          NO_SPEC: ${{ contains(github.event.pull_request.labels.*.name, 'no-spec') }}
+        run: |
+          if [ "$CODE" != "true" ]; then
+            echo "No code in src/ changed."
+          elif [ "$SPEC" = "true" ]; then
+            echo "Code changed, and so did openspec/changes/."
+          elif [ "$NO_SPEC" = "true" ]; then
+            echo "Code changed without an OpenSpec change; allowed by the no-spec label."
+          else
+            echo "::error::This pull request changes code in src/ but not openspec/changes/. Propose the change with /opsx:propose, or add the no-spec label if it's a small fix."
+            exit 1
+          fi
+
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: OpenSpec validate
+        run: npx openspec validate --all --no-interactive
+      - name: Type-check
+        run: npm run type-check
+      - name: Lint
+        run: npm run lint
+      # Fails on unused files, exports and dependencies; config in knip.jsonc.
+      - name: Knip
+        run: npm run knip
+      - name: Unit tests
+        run: npm run test
+      # Not `npm run build`: it deletes the committed workbenches/ output first. With no
+      # .env.production in CI, the output goes to dist/ and is thrown away with the runner.
+      - name: Build
+        run: npx vite build --mode production
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks reads the commits in the push or pull request.
+          fetch-depth: 0
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${archive}"
+          echo "${SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Secret scan
+        env:
+          # A pull request scans its own commits; a push scans what was pushed.
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            range="$HEAD"
+          else
+            range="$BASE..$HEAD"
+          fi
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --log-opts="$range" .
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          # By default only runtime dependencies are checked; dev tooling runs in CI too.
+          fail-on-scopes: runtime, development
+
+  ci-passed:
+    name: ci-passed
+    needs: [changes, openspec-change, checks, secret-scan, dependency-review]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) exit 1 ;;
+          esac

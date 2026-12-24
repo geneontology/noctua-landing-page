@@ -22,7 +22,7 @@ interface TextChipFilterProps {
  * unpadded parts are accepted (`2026/7/3`); the result is always the padded ISO
  * form Barista and the table use.
  */
-export const toIsoDate = (raw: string): string | null => {
+const toIsoDate = (raw: string): string | null => {
   const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(raw.trim())
   if (!match) return null
   const [year, month, day] = match.slice(1).map(Number)

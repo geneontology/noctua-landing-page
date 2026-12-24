@@ -42,7 +42,7 @@ const batchRequest = (requests: M3BatchRequest[], state: RootState): FetchArgs =
   }
 }
 
-export const modelApi = apiService.enhanceEndpoints({ addTagTypes }).injectEndpoints({
+const modelApi = apiService.enhanceEndpoints({ addTagTypes }).injectEndpoints({
   endpoints: builder => ({
     /**
      * Create an empty model for the given editor. Angular did this through the bbop manager's
