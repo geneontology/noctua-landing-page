@@ -42,7 +42,7 @@ const EDITOR_MARKS = {
 }
 
 /** Which editor a model belongs to: tagged SAE → SAE, anything else → VPE. */
-export const EditorMark: React.FC<{ saeTag: boolean }> = ({ saeTag }) => {
+const EditorMark: React.FC<{ saeTag: boolean }> = ({ saeTag }) => {
   const { Icon, label, color } = EDITOR_MARKS[saeTag ? 'sae' : 'vpe']
   return (
     <span role="img" aria-label={label} title={label} className={`inline-flex shrink-0 ${color}`}>

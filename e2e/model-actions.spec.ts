@@ -99,13 +99,7 @@ test.describe('creating and copying (signed in)', () => {
     expect(calls.m3Batch).toHaveLength(1)
     expect(calls.m3Batch[0].get('token')).toBe(CURATOR_TOKEN)
     expect(operations(calls.m3Batch[0])).toEqual([
-      {
-        entity: 'model',
-        operation: 'add',
-        arguments: {
-          values: [{ key: 'annotation-editor-sae', value: 'false', 'value-type': 'xsd:boolean' }],
-        },
-      },
+      { entity: 'model', operation: 'add', arguments: {} },
     ])
   })
 

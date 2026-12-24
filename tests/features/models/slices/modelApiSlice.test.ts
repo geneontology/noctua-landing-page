@@ -56,9 +56,7 @@ describe('createModel', () => {
     await run()
 
     expect(lastRequest!.method).toBe('POST')
-    expect(lastRequest!.headers.get('content-type')).toContain(
-      'application/x-www-form-urlencoded'
-    )
+    expect(lastRequest!.headers.get('content-type')).toContain('application/x-www-form-urlencoded')
   })
 
   // The token goes in the body, and separately switches the endpoint to the
@@ -100,18 +98,11 @@ describe('createModel', () => {
     expect((await bodyParams()).has('provided-by')).toBe(false)
   })
 
-  it('tags a model created for the Visual Pathway Editor as not SAE', async () => {
+  // #146: a GO-CAM model is one without the tag, so a VPE create sends no tag at all.
+  it('leaves a model created for the Visual Pathway Editor untagged', async () => {
     await run()
 
-    expect(await parsedRequests()).toEqual([
-      {
-        entity: 'model',
-        operation: 'add',
-        arguments: {
-          values: [{ key: 'annotation-editor-sae', value: 'false', 'value-type': 'xsd:boolean' }],
-        },
-      },
-    ])
+    expect(await parsedRequests()).toEqual([{ entity: 'model', operation: 'add', arguments: {} }])
   })
 
   it('leaves a model created for any other workbench untagged', async () => {
