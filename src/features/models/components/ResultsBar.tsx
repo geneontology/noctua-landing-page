@@ -14,6 +14,7 @@ import { selectPage, setPage } from '../slices/modelSearchSlice'
 import { PAGE_SIZE_OPTIONS } from '../models/camSearch'
 import { RESULTS_BAR_TOP } from '../data/modelConstants'
 import { selectDensity, setDensity } from '@/@noctua.core/state/preferencesSlice'
+import OpenTogether from './OpenTogether'
 
 interface ResultsBarProps {
   total: number
@@ -84,6 +85,8 @@ const ResultsBar: React.FC<ResultsBarProps> = ({
           <MdYoutubeSearchedFor />
         </ActionIcon>
       </Tooltip>
+
+      <OpenTogether />
 
       <span className="grow" />
 

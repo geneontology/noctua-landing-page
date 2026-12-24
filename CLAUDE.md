@@ -67,7 +67,7 @@ the env vars — see `src/@noctua.core/data/constants.ts`.
 
 Redux Toolkit with `combineSlices`. RTK Query API caching via `src/app/store/apiService.ts`.
 
-Active reducers (see `store.ts`): `auth`, `metadata`, `modelSearch`, `drawer`, `dialog`, `toast`,
+Active reducers (see `store.ts`): `auth`, `metadata`, `modelSearch`, `modelSelection`, `drawer`, `dialog`, `toast`,
 `loadingOverlay`, plus the RTK Query reducer.
 
 `modelSearchSlice` seeds its criteria from `window.location.search` at module load, so a shared search

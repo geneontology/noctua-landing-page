@@ -1,4 +1,5 @@
 import type React from 'react'
+import { Checkbox } from '@mantine/core'
 import { FaCalendarDay, FaRegCheckCircle, FaRegTimesCircle, FaTasks } from 'react-icons/fa'
 import { TbCircleDashed, TbHierarchy2, TbListDetails } from 'react-icons/tb'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
@@ -6,6 +7,7 @@ import Chip from '@/@noctua.core/components/chip/Chip'
 import { useIsAtLeast } from '@/@noctua.core/hooks/useBreakpoint'
 import ContributorChips from '@/features/users/components/ContributorChips'
 import { addFilter, clearAll, selectFiltersCount } from '../slices/modelSearchSlice'
+import { selectSelectedModelIds, toggleModel } from '../slices/modelSelectionSlice'
 import { selectDensity } from '@/@noctua.core/state/preferencesSlice'
 import { FilterType } from '../models/searchCriteria'
 import { CHIP_COLORS, TABLE_HEADER_TOP, chipColors, modelStateLabel } from '../data/modelConstants'
@@ -90,6 +92,20 @@ const DateChip: React.FC<{ date: string; onClick: () => void }> = ({ date, onCli
   </Chip>
 )
 
+/** Ticks a model for "Open together". */
+const SelectModel: React.FC<{ model: CamRow }> = ({ model }) => {
+  const dispatch = useAppDispatch()
+  const isSelected = useAppSelector(selectSelectedModelIds).includes(model.id)
+  return (
+    <Checkbox
+      size="xs"
+      checked={isSelected}
+      onChange={() => dispatch(toggleModel(model.id))}
+      aria-label={`Select ${model.title}`}
+    />
+  )
+}
+
 /** Placeholder rows while the first page loads, so the surface keeps its shape. */
 const Skeleton: React.FC<{ rows?: number }> = ({ rows = 8 }) => (
   <div className="w-full grow bg-noc-surface pb-24" aria-hidden="true">
@@ -167,6 +183,7 @@ const ModelsTable: React.FC<ModelsTableProps> = ({ models, isFetching, isError =
         {models.map(model => (
           <div key={model.id} className="rounded-md border border-noc-rule bg-white p-3 shadow-sm">
             <div className="mb-2 flex items-start gap-2">
+              <SelectModel model={model} />
               <EditorMark saeTag={model.saeTag} />
               <span
                 className="grow text-xs font-medium [overflow-wrap:anywhere] text-gray-900"
@@ -237,6 +254,7 @@ const ModelsTable: React.FC<ModelsTableProps> = ({ models, isFetching, isError =
                 className={`${cellPad} pr-2.5 pl-3 text-xs [overflow-wrap:anywhere] text-gray-900`}
               >
                 <div className="flex items-center gap-2">
+                  <SelectModel model={model} />
                   <EditorMark saeTag={model.saeTag} />
                   <span title={model.id}>{model.title}</span>
                 </div>
